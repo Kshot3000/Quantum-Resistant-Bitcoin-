@@ -22,7 +22,7 @@ def test_known_vsizes():
 
 def test_pq_costs_more_and_ordering():
     r = rows(1)
-    assert r["P2MR + ML-DSA-44"].vbytes < r["P2MR + ML-DSA-65"].vbytes < r["P2MR + ML-DSA-87"].vbytes
-    assert r["P2MR + SLH-DSA-SHA2-128s"].vbytes < r["P2MR + SLH-DSA-SHA2-128f"].vbytes
-    assert r["P2MR + ML-DSA-44"].vbytes > 10 * r["P2TR key path"].vbytes
+    assert r["P2MR 0xC2 + ML-DSA-44"].vbytes < r["P2MR 0xC2 + ML-DSA-65"].vbytes < r["P2MR 0xC2 + ML-DSA-87"].vbytes
+    assert r["P2MR 0xC2 + SLH-DSA-SHA2-128s"].vbytes < r["P2MR 0xC2 + SLH-DSA-SHA2-128f"].vbytes
+    assert r["P2MR 0xC2 + ML-DSA-44"].vbytes > 10 * r["P2TR key path"].vbytes
     assert "sat/vB" in sizes.render()

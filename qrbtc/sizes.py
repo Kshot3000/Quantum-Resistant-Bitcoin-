@@ -1,5 +1,7 @@
 """Input size / fee comparison: legacy & Taproot vs P2MR with PQ signatures.
 
+Sizes follow bitcoin/bips#2395 leaf version 0xC2: the witness carries pk = alg_id || pk_bytes
+(one extra byte) and the leaf script holds a 32-byte commitment C.
 vbytes = non-witness bytes + witness bytes / 4 (BIP-141 weight / 4).
 Every input has 41 non-witness bytes (outpoint 36 + empty scriptSig length 1 + sequence 4)
 except P2PKH, whose ~107-byte scriptSig is non-witness.
@@ -45,14 +47,20 @@ def table(depth: int = 1) -> list[Row]:
         Row("P2TR key path", _wit(64), BASE_INPUT + _wit(64) / 4, "no", "pubkey in the output itself"),
         p2mr_leaf_row("P2MR Schnorr leaf", [64], 34, depth, "no (long-exposure safe only)", "BIP-360 today"),
     ]
+    PQ_LEAF = 34      # <0x20> <C:32> OP_CHECKSIGPQ
+    HYBRID_LEAF = 68  # <0x20> <xonly:32> OP_CHECKSIGVERIFY <0x20> <C:32> OP_CHECKSIGPQ
     for s in pq.SCHEMES.values():
-        rows.append(p2mr_leaf_row(f"P2MR + {s.name}", [s.sig_size, s.pubkey_size], 35, depth, "yes",
-                                  f"{s.standard}, hypothetical OP_PQCHECKSIG"))
+        tag = f"alg_id 0x{s.alg_id:02x}" if s.alg_id is not None else "not in #2395 registry"
+        rows.append(p2mr_leaf_row(f"P2MR 0xC2 + {s.name}", [s.sig_size, 1 + s.pubkey_size], PQ_LEAF, depth, "yes",
+                                  f"{s.standard}, {tag}"))
     s = pq.get("ML-DSA-44")
-    rows.append(p2mr_leaf_row("P2MR hybrid Schnorr+ML-DSA-44", [s.sig_size, s.pubkey_size, 64], 69, depth, "yes",
-                              "both signatures required"))
-    # FN-DSA-512 (Falcon-512 round-3 sizes: pk 897 B, sig ~666 B max-ish); reference only.
-    rows.append(p2mr_leaf_row("P2MR + FN-DSA-512 (draft)", [666, 897], 35, depth, "yes",
+    rows.append(p2mr_leaf_row("#2395 leaf A hybrid (ML-DSA-44)", [s.sig_size, 1 + s.pubkey_size, 64], HYBRID_LEAF,
+                              depth, "yes", "both signatures required"))
+    s = pq.get("ML-DSA-65")
+    rows.append(p2mr_leaf_row("#2395 leaf A hybrid (ML-DSA-65)", [s.sig_size, 1 + s.pubkey_size, 64], HYBRID_LEAF,
+                              depth, "yes", "both signatures required"))
+    # FN-DSA-512 (Falcon-512 round-3 sizes: pk 897 B, sig ~666 B); reserved alg_id 0x20 in #2395.
+    rows.append(p2mr_leaf_row("P2MR 0xC2 + FN-DSA-512 (reserved)", [666, 1 + 897], PQ_LEAF, depth, "yes",
                               "FIPS 206 unpublished; sizes from Falcon round-3 spec"))
     return rows
 

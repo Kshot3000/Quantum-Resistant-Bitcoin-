@@ -25,7 +25,9 @@ alongside the PQ-signature work already under review:
    BIP-341 signature-message vectors. On top of it, a 3-leaf "vault" tree (Schnorr / PQ / hybrid Schnorr+PQ) with
    ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) through existing libraries (`pqcrypto`, `dilithium-py`). This is
    research/regtest only. The PQ opcode is hypothetical until a soft fork defines one.
-2. **A discussion draft for a PQ signature check**:
+2. **An implementation of the #2395 PQ signature-check rules** (`qrbtc/pqsig.py`, pinned to #2395 commit `5edc019b`),
+   plus our [discussion draft](https://github.com/Kshot3000/Quantum-Resistant-Bitcoin-/blob/main/docs/pq-opcode-spec.md)
+   and unpublished [review notes](https://github.com/Kshot3000/Quantum-Resistant-Bitcoin-/blob/main/docs/review-notes-bips-2395.md):
    [docs/pq-opcode-spec.md](https://github.com/Kshot3000/Quantum-Resistant-Bitcoin-/blob/main/docs/pq-opcode-spec.md).
    It is deliberately aligned with #2395: the `alg_id` goes in the first byte of the witness public key, the script holds
    `tagged_hash("BIP360PQ/Key", pk)`, unknown ids succeed, and it uses the same registry.

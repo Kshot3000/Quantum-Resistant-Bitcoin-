@@ -15,7 +15,7 @@ dependencies = [
   "coincurve>=21,<22",     # MIT OR Apache-2.0: libsecp256k1 BIP-340 Schnorr
   "embit>=0.8,<1",         # MIT: BIP-32 derivation and output descriptors (batch scanner)
 ]
-version = "0.2.0"
+version = "0.3.0"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

@@ -36,9 +36,12 @@ def test_deterministic_keys_cross_backend(name):
 
 
 def test_ids_and_errors():
-    assert pq.get(1).name == "ML-DSA-44"
-    with pytest.raises(KeyError):
-        pq.get(99)
+    from qrbtc.pqsig import REGISTRY
+
+    assert {k: a.name for k, a in REGISTRY.items()} == {
+        0x01: "ML-DSA-44", 0x02: "ML-DSA-65", 0x10: "SLH-DSA-SHA2-128s", 0x20: "FN-DSA-512"}
+    assert [a.validation_cost for a in REGISTRY.values()] == [200, 300, 2000, None]
+    assert pq.SCHEMES["ML-DSA-44"].alg_id == 0x01 and pq.SCHEMES["ML-DSA-87"].alg_id is None
     with pytest.raises(ValueError):
         pq.keygen("SLH-DSA-SHA2-128s", seed=bytes(32))
     assert not pq.verify("ML-DSA-44", b"short", b"m", b"sig")

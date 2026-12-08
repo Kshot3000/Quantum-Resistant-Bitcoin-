@@ -7,3 +7,7 @@ Hardware: Intel(R) Xeon(R) Processor, 8 logical CPUs; Linux-6.12.113+-x86_64-wit
 | ML-DSA-65 | 1952 | 3309 | 0.215 | 8.270 | 0.172 | 6.4 |
 | SLH-DSA-SHA2-128s | 32 | 7856 | 32.086 | 252.210 | 0.275 | 10.2 |
 | SLH-DSA-SHA2-128f | 32 | 17088 | 0.525 | 12.712 | 0.821 | 30.4 |
+
+v0.3 note: benchmarks are plain FIPS signing (no context string). #2395 requires the context `"BIP360+"`, which adds
+only a short prefix to the hashed input, so the timings are representative for #2395 verification too. Rerun with
+`python tools/bench_pq.py --runs 30`.

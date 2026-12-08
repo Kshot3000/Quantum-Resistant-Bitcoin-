@@ -4,7 +4,7 @@ RESEARCH / REGTEST CODE ONLY. Nothing here is activated on Bitcoin mainnet.
 Do not send real funds to any output produced by this package.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 WARNING = (
     "qrbtc is research code. P2MR (BIP-360) is a draft soft fork with no activation, "

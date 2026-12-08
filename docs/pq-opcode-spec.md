@@ -4,7 +4,7 @@
 > measurements (sizes, verification timings) and design questions so they can be compared with the proposals
 > already under review. Nothing here changes Bitcoin consensus. Research and regtest only.
 >
-> Drafted 7 Dec 2026 against: [BIP-360 P2MR](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki) (Draft) and
+> Drafted 7 Dec 2026, revised for v0.3 to follow #2395 (pinned commit `5edc019b`). Checked against: [BIP-360 P2MR](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki) (Draft) and
 > the open PR [bitcoin/bips#2395 "P2MR with Post-Quantum Signatures"](https://github.com/bitcoin/bips/pull/2395), which
 > proposes a PQ tapscript leaf version with an algorithm-agile `OP_CHECKSIGPQ`. We treat #2395 as the main reference design.
 
@@ -21,7 +21,7 @@ consensus can verify. This draft covers one way to do that: a PQ signature-check
 | Leaf version | new `0xC2` "PQ tapscript" | Keeps `0xC0` plain tapscript unchanged. |
 | Stack | `<sig> <pk> <C> OP_CHECKSIGPQ` | `C` is a 32-byte commitment in the script. `pk` is supplied in the witness. |
 | Algorithm-id byte | first byte of `pk`: `pk = alg_id \|\| pk_bytes` | Keeps the leaf small and hides which scheme is used until the spend. |
-| Commitment | `C = tagged_hash("BIP360PQ/Key", alg_id \|\| pk_bytes)` (#2395) | **Differs from qrbtc v0.1**, which put `alg_id` in the script and used plain SHA-256. We now prefer the #2395 form: the script does not reveal the scheme, and tagged hashes give domain separation. |
+| Commitment | `C = tagged_hash("BIP360PQ/Key", alg_id \|\| pk_bytes)` (#2395) | **v0.3 implements this.** The v0.1/v0.2 code put `alg_id` in the script and used plain SHA-256; that code is removed. |
 | Unknown `alg_id` | behave like success (push 1) | Same idea as BIP-342's unknown public-key types. Future soft forks can assign ids. |
 | Empty signature | push 0 (check) / fail (verify) | Allows `OP_IF` branches such as "PQ or backup". |
 | Sighash | BIP-342 message, `ext_flag = 1`, distinct `key_version` (#2395 uses `0x01`) | Prevents a PQ signature being reinterpreted as Schnorr or the reverse. |
@@ -29,7 +29,7 @@ consensus can verify. This draft covers one way to do that: a PQ signature-check
 
 ### Algorithm registry (ids as in #2395)
 
-qrbtc v0.1 used its own placeholder ids (1–6, with SLH-DSA-128s = 4). They should be replaced by this registry.
+The v0.1/v0.2 placeholder ids (1–6) were removed in v0.3. `qrbtc.pqsig.REGISTRY` now uses these ids.
 
 | alg_id | Scheme | Standard | Pubkey B | Sig B |
 |---|---|---|---:|---:|
@@ -100,3 +100,9 @@ Suggested approach for discussion:
 3. Should ML-DSA-44 or ML-DSA-65 be the default hybrid leaf?
 4. Context string and `key_version` values for domain separation.
 5. Whether a witness discount for PQ data is worth discussing separately (#2395 leaves weight rules unchanged).
+
+## 7. Implementation status (v0.3)
+`qrbtc/pqsig.py` implements the #2395 execution rules for a tapscript subset, and `qrbtc/template.py` builds and spends
+the recommended two-leaf template. `tests/test_pqsig_2395.py` covers: tagged-hash commitment, `key_version` separation,
+context string, the hybrid leaf needing both signatures, unknown and reserved ids, empty signatures, sighash suffixes,
+and the 8,192-byte element limit. Findings are in [review-notes-bips-2395.md](review-notes-bips-2395.md).
