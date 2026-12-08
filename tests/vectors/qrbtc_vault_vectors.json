@@ -1,0 +1,43 @@
+{
+  "_comment": "TEST-ONLY deterministic keys derived from public labelled seeds in qrbtc/demo.py. Hypothetical OP_PQCHECKSIG leaf; not a consensus test vector. Never fund.",
+  "pq_scheme": "ML-DSA-44",
+  "schnorr_xonly": "c5db9a1d6e66d71390d34a1f18cd486d0aa860b2191d1082d7a9fde7afde9165",
+  "pq_pubkey_sha256": "e04ce786092990984467f6aac2ecb96b96c03982ced2e2946b99a8a379519439",
+  "merkle_root": "0a660c6085080f879dfac6126e6ecbedbc9dffb6bae0901ce5c641d7965c1405",
+  "script_pubkey": "52200a660c6085080f879dfac6126e6ecbedbc9dffb6bae0901ce5c641d7965c1405",
+  "regtest_address": "bcrt1zpfnqccy9pq8c0806ccfxumktak7fmlakhtsfq889ceqa09juzszs7acg8y",
+  "leaves": [
+    {
+      "name": "schnorr",
+      "script": "20c5db9a1d6e66d71390d34a1f18cd486d0aa860b2191d1082d7a9fde7afde9165ac",
+      "control_block": "c189f5bf90b49d7c2bd379e80c394b5737bfb70d657c5075de5f07ce8f7304fa71"
+    },
+    {
+      "name": "pq",
+      "script": "5120e04ce786092990984467f6aac2ecb96b96c03982ced2e2946b99a8a379519439bb",
+      "control_block": "c19b3f8cf581b53fe4944ef56bcf0a4207143226e6ab030b2df4a61069b9367d2512cac063fa9ee0edfb3579f0b41d3173a961e1cb10f35cfdf0c95be38ac50dcf"
+    },
+    {
+      "name": "hybrid",
+      "script": "20c5db9a1d6e66d71390d34a1f18cd486d0aa860b2191d1082d7a9fde7afde9165ad5120e04ce786092990984467f6aac2ecb96b96c03982ced2e2946b99a8a379519439bb",
+      "control_block": "c1d6bdfd388f8427291d6d08238f77aae1d954cfe7d1dd84496089e6f4f4cd525212cac063fa9ee0edfb3579f0b41d3173a961e1cb10f35cfdf0c95be38ac50dcf"
+    }
+  ],
+  "spends": {
+    "schnorr": {
+      "witness_sha256": "4a68386108029dc00e2586560c623b17a00ced5302e83abcc2d9b0fc360a1874",
+      "vsize": 129,
+      "txid": "33438e0dcda32bfa19c9a892289c39282d65aca4aedcbc95dec746fcf9eae983"
+    },
+    "pq": {
+      "witness_sha256": "0d6a6b6ad2039caed993431054eba1f3688fbaa5bc24a3bd1799e2bc0ab03087",
+      "vsize": 1055,
+      "txid": "33438e0dcda32bfa19c9a892289c39282d65aca4aedcbc95dec746fcf9eae983"
+    },
+    "hybrid": {
+      "witness_sha256": "9194fc0e819685a26ddb34225a4a71ecc412e073e2892780d5ebf11621ccf0b9",
+      "vsize": 1080,
+      "txid": "33438e0dcda32bfa19c9a892289c39282d65aca4aedcbc95dec746fcf9eae983"
+    }
+  }
+}

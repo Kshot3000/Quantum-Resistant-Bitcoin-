@@ -1,0 +1,73 @@
+# Quantum-Resistant Bitcoin
+
+Research, specs and working prototype code for moving Bitcoin to quantum-resistant outputs.
+
+> [!WARNING]
+> **Research / regtest code. Not for mainnet funds.** BIP-360 (P2MR) is a *draft* soft fork with no
+> activation. The post-quantum opcode used here (`OP_PQCHECKSIG`) is a **hypothetical placeholder**
+> that no BIP defines. Any `bc1z...` / `bcrt1z...` output this code makes is anyone-can-spend on
+> today's Bitcoin. The keys in the demo and tests come from **public, labelled test seeds**.
+> Never send real coins to them.
+
+## The threat in one minute
+
+| Primitive | Used for | Quantum attack | Effect |
+|---|---|---|---|
+| secp256k1 ECDSA / BIP-340 Schnorr | every signature | **Shor's algorithm** solves the discrete log | private key recovered from a **public key**: coins can be stolen |
+| SHA-256 / RIPEMD-160 | addresses, txids, mining | **Grover's algorithm**: at most a quadratic speed-up | 256-bit hashes keep a large margin; this is not the urgent problem |
+
+So the risk is **public keys that are visible on-chain**:
+
+* **Long exposure**: the key sits on-chain for a long time. That covers P2PK outputs, bare multisig, **every Taproot output** (the output *is* a key) and any address that has already spent once. Third-party trackers using full-UTXO scans put this at about **7.19M BTC (~35.7% of supply)** in early Dec 2026: ~1.90M BTC exposed by output type (≈1.70M P2PK + ≈0.20M P2TR) and ~5.28M BTC exposed because the address had already spent ([ChainQuery](https://chainquery.com/reports/quantum-exposure), [Bitcoin Years](https://bitcoinyears.com/quantum/), [Written in Bitcoin](https://writteninbitcoin.com/en/quantum)).
+* **Short exposure**: any spend reveals its key in the mempool until confirmed. Google Quantum AI's 2026 paper estimates secp256k1 ECDLP at ≤1,200 logical qubits / ≤90M Toffoli gates (or ≤1,450 / ≤70M). On assumed superconducting hardware that means under 500k physical qubits, ~18–23 min per run, and ~9–12 min from a "primed" state, which is close to the 10-minute block interval ([paper](https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf), [PRX Quantum](https://journals.aps.org/prxquantum/abstract/10.1103/j3xf-bw18)).
+
+Details: [docs/threat-model.md](docs/threat-model.md) · proposal survey: [docs/landscape.md](docs/landscape.md) · this repo's design: [docs/design.md](docs/design.md).
+
+## What this repo does (v0.1)
+
+`qrbtc` is a small Python package:
+
+| Module | What it does | Status |
+|---|---|---|
+| `qrbtc/p2mr.py` | **BIP-360 Pay-to-Merkle-Root**: script tree → Merkle root, `OP_2 <32B>` scriptPubKey, bech32m `bc1z`/`tb1z`/`bcrt1z` addresses, control blocks, witness building, and the BIP-360 commitment checks (parity bit, `1+32m` control block, annex) | Matches **all official BIP-360 construction vectors** |
+| `qrbtc/tx.py` | Tx parser/serializer, weight/vsize, **BIP-341/342 signature message** (the message a P2MR leaf signs) | Matches **all 7 BIP-341 sigMsg/sigHash vectors** |
+| `qrbtc/pq.py` | ML-DSA-44/65/87 (FIPS 204) and SLH-DSA (FIPS 205) keygen, sign and verify through vetted libraries. No crypto is hand-rolled. | Round-trips. Deterministic ML-DSA cross-verifies between two independent implementations. |
+| `qrbtc/script.py` | Leaf templates: Schnorr leaf, **PQ leaf** `<alg> <SHA256(pq_pk)> OP_PQCHECKSIG`, **hybrid** Schnorr+PQ leaf; a template-only evaluator | Hypothetical consensus rule (needs a soft fork) |
+| `qrbtc/vault.py` | End to end: build a 3-leaf quantum-resistant P2MR output, sign spends (Schnorr / PQ / hybrid), fully verify, reject tampering | Prototype |
+| `qrbtc/sizes.py` | Input vbytes and fee comparison: P2PKH/P2WPKH/P2TR vs P2MR with each PQ scheme | Reproduces BIP-360's 66 B / 135 B witness figures |
+| `qrbtc/exposure.py` | **Quantum-exposure scanner** for an address, scriptPubKey or raw tx: is the key exposed and why. Offline by default; `--online` asks mempool.space, which needs no API key, whether an address has spent. | Usable today |
+
+## Quickstart
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q                      # 75 tests
+
+python -m qrbtc demo           # build a P2MR+ML-DSA output, spend it 3 ways, tamper-test
+python -m qrbtc sizes --depth 2 --feerate 10
+python -m qrbtc scan 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
+python -m qrbtc scan bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0
+python -m qrbtc scan <address> --online     # optional: has this address already spent?
+python -m qrbtc scan <raw tx hex>           # which inputs revealed keys, which outputs are exposed
+```
+
+Input cost at depth 1 (from `qrbtc sizes`): P2TR key path is **57.5 vB**, a P2MR Schnorr leaf **74.8 vB**, P2MR + ML-DSA-44 **993 vB (~17x)**, and P2MR + SLH-DSA-SHA2-128s **2,032 vB (~35x)**. Post-quantum signatures are big. Picking the scheme is the central fee and blockspace trade-off ([design.md](docs/design.md#4-size-and-fee-trade-offs)).
+
+## What is real vs. what needs a soft fork
+
+* **Real today:** the exposure scanner, the size and fee analysis, and the P2MR construction that matches the draft BIP vectors.
+* **Needs BIP-360 activation:** spending a SegWit v2 P2MR output with any meaning. Today nodes treat it as anyone-can-spend.
+* **Needs a further soft fork that does not exist yet:** `OP_PQCHECKSIG`, or any PQ signature opcode. BIP-360's authors say PQ signatures will be a separate proposal, and BIP-361 lists "TBD Post Quantum Signature BIP" as a requirement.
+
+## Roadmap
+
+1. **v0.1 (this):** P2MR construction, PQ leaf and hybrid leaf, sighash, sizes, exposure scanner.
+2. **Regtest node:** run the vault flow against a regtest Bitcoin Core branch with P2MR (e.g. the independent `bitcoin-p2mr` prototype), with an `OP_PQCHECKSIG` patch behind a regtest-only flag.
+3. **PQ opcode spec draft:** opcode semantics, size limits, validation-weight cost per scheme, algorithm agility.
+4. **Batch exposure reports:** scan a wallet's xpub-derived addresses or descriptors offline, and give migration guidance.
+5. **Rescue research:** commit-reveal and STARK proof-of-seed ideas for coins that are already exposed (see landscape).
+
+## Contributing / License
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). MIT © 2026 Kshot. `qrbtc/segwit_addr.py` is the BIP-350 reference code (MIT, Pieter Wuille). The test vectors in `tests/vectors/bip*` come from the [bitcoin/bips](https://github.com/bitcoin/bips) repository (BSD-3-Clause).
