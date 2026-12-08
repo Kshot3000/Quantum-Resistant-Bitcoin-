@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qrbtc"
-version = "0.1.0"
 description = "Research toolkit toward a quantum-resistant Bitcoin: BIP-360 P2MR outputs with post-quantum (ML-DSA / SLH-DSA) leaves, size/fee analysis, and a quantum-exposure scanner. Regtest/research only."
 readme = "README.md"
 license = "MIT"
@@ -14,7 +13,9 @@ dependencies = [
   "pqcrypto>=1.0,<2",      # Apache-2.0: ML-DSA (FIPS 204), SLH-DSA (FIPS 205)
   "dilithium-py>=1.5,<2",  # MIT: deterministic ML-DSA keygen/sign for test vectors
   "coincurve>=21,<22",     # MIT OR Apache-2.0: libsecp256k1 BIP-340 Schnorr
+  "embit>=0.8,<1",         # MIT: BIP-32 derivation and output descriptors (batch scanner)
 ]
+version = "0.2.0"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

@@ -24,3 +24,5 @@ Third-party notices:
 - qrbtc/segwit_addr.py: Copyright (c) 2017, 2020 Pieter Wuille, MIT License (header retained).
 - tests/vectors/bip360_p2mr_construction.json and tests/vectors/bip341_wallet_test_vectors.json:
   from https://github.com/bitcoin/bips, BSD-3-Clause.
+- tests/vectors/bip32.mediawiki, bip84.mediawiki, bip86.mediawiki: BIP texts from https://github.com/bitcoin/bips
+  (BSD-2-Clause for BIP-32/86, CC0-1.0 for BIP-84), used only as test data.

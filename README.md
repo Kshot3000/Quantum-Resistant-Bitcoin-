@@ -36,13 +36,14 @@ Details: [docs/threat-model.md](docs/threat-model.md) · proposal survey: [docs/
 | `qrbtc/vault.py` | End to end: build a 3-leaf quantum-resistant P2MR output, sign spends (Schnorr / PQ / hybrid), fully verify, reject tampering | Prototype |
 | `qrbtc/sizes.py` | Input vbytes and fee comparison: P2PKH/P2WPKH/P2TR vs P2MR with each PQ scheme | Reproduces BIP-360's 66 B / 135 B witness figures |
 | `qrbtc/exposure.py` | **Quantum-exposure scanner** for an address, scriptPubKey or raw tx: is the key exposed and why. Offline by default; `--online` asks mempool.space, which needs no API key, whether an address has spent. | Usable today |
+| `qrbtc/batch.py` | **Batch mode** (v0.2): files of addresses, xpubs/ypubs/zpubs/tpubs (receive + change chains), output descriptors; text/JSON/CSV reports with totals and migration advice. xprv refused. Derivation via `embit` (MIT), tested on official BIP-32/84/86 vectors. | Usable today |
 
 ## Quickstart
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-pytest -q                      # 75 tests
+pytest -q                      # 101 tests
 
 python -m qrbtc demo           # build a P2MR+ML-DSA output, spend it 3 ways, tamper-test
 python -m qrbtc sizes --depth 2 --feerate 10
@@ -50,9 +51,21 @@ python -m qrbtc scan 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
 python -m qrbtc scan bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0
 python -m qrbtc scan <address> --online     # optional: has this address already spent?
 python -m qrbtc scan <raw tx hex>           # which inputs revealed keys, which outputs are exposed
+python -m qrbtc scan addresses.txt          # batch: file of addresses / xpubs / descriptors
+python -m qrbtc scan <zpub> --count 20      # 20 receive + 20 change addresses
+python -m qrbtc scan "tr(<xpub>/<0;1>/*)" --format csv
 ```
 
 Input cost at depth 1 (from `qrbtc sizes`): P2TR key path is **57.5 vB**, a P2MR Schnorr leaf **74.8 vB**, P2MR + ML-DSA-44 **993 vB (~17x)**, and P2MR + SLH-DSA-SHA2-128s **2,032 vB (~35x)**. Post-quantum signatures are big. Picking the scheme is the central fee and blockspace trade-off ([design.md](docs/design.md#4-size-and-fee-trade-offs)).
+
+## More docs (v0.2)
+* [docs/scanner.md](docs/scanner.md): batch scanner usage, verdicts, migration advice with sources.
+* [docs/pq-opcode-spec.md](docs/pq-opcode-spec.md): **discussion draft (not a BIP)** for a PQ signature check in P2MR
+  leaves. Aligned with [bitcoin/bips#2395](https://github.com/bitcoin/bips/pull/2395); includes benchmarks.
+* [benchmarks/results.md](benchmarks/results.md): ML-DSA-44/65 and SLH-DSA-128s/128f keygen, sign and verify timings
+  (`python tools/bench_pq.py`).
+* [docs/outreach/](docs/outreach/): draft discussion post, draft Coinbase note and a list of relevant communities.
+  **Drafts only; nothing has been posted or sent.**
 
 ## What is real vs. what needs a soft fork
 
@@ -65,7 +78,7 @@ Input cost at depth 1 (from `qrbtc sizes`): P2TR key path is **57.5 vB**, a P2MR
 1. **v0.1 (this):** P2MR construction, PQ leaf and hybrid leaf, sighash, sizes, exposure scanner.
 2. **Regtest node:** run the vault flow against a regtest Bitcoin Core branch with P2MR (e.g. the independent `bitcoin-p2mr` prototype), with an `OP_PQCHECKSIG` patch behind a regtest-only flag.
 3. **PQ opcode spec draft:** opcode semantics, size limits, validation-weight cost per scheme, algorithm agility.
-4. **Batch exposure reports:** scan a wallet's xpub-derived addresses or descriptors offline, and give migration guidance.
+4. ~~Batch exposure reports~~ Done in v0.2 ([docs/scanner.md](docs/scanner.md)).
 5. **Rescue research:** commit-reveal and STARK proof-of-seed ideas for coins that are already exposed (see landscape).
 
 ## Contributing / License

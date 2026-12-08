@@ -1,0 +1,107 @@
+{
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8,
+    "os": "Linux-6.12.113+-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "pqcrypto": "1.0.0",
+    "threads": "single-threaded Python process, no parallelism",
+    "date": "2026-12-07",
+    "coincurve": "21.0.0"
+  },
+  "schnorr_bip340_verify": {
+    "median_ms": 0.027,
+    "min_ms": 0.026,
+    "runs": 200
+  },
+  "results": [
+    {
+      "scheme": "ML-DSA-44",
+      "standard": "FIPS 204",
+      "pubkey_bytes": 1312,
+      "signature_bytes": 2420,
+      "keygen": {
+        "median_ms": 0.125,
+        "min_ms": 0.118,
+        "runs": 30
+      },
+      "sign": {
+        "median_ms": 6.167,
+        "min_ms": 5.977,
+        "runs": 30
+      },
+      "verify": {
+        "median_ms": 0.11,
+        "min_ms": 0.106,
+        "runs": 30
+      },
+      "verify_vs_schnorr": 4.1
+    },
+    {
+      "scheme": "ML-DSA-65",
+      "standard": "FIPS 204",
+      "pubkey_bytes": 1952,
+      "signature_bytes": 3309,
+      "keygen": {
+        "median_ms": 0.215,
+        "min_ms": 0.206,
+        "runs": 30
+      },
+      "sign": {
+        "median_ms": 8.27,
+        "min_ms": 7.951,
+        "runs": 30
+      },
+      "verify": {
+        "median_ms": 0.172,
+        "min_ms": 0.162,
+        "runs": 30
+      },
+      "verify_vs_schnorr": 6.4
+    },
+    {
+      "scheme": "SLH-DSA-SHA2-128s",
+      "standard": "FIPS 205",
+      "pubkey_bytes": 32,
+      "signature_bytes": 7856,
+      "keygen": {
+        "median_ms": 32.086,
+        "min_ms": 31.489,
+        "runs": 6
+      },
+      "sign": {
+        "median_ms": 252.21,
+        "min_ms": 240.515,
+        "runs": 6
+      },
+      "verify": {
+        "median_ms": 0.275,
+        "min_ms": 0.252,
+        "runs": 6
+      },
+      "verify_vs_schnorr": 10.2
+    },
+    {
+      "scheme": "SLH-DSA-SHA2-128f",
+      "standard": "FIPS 205",
+      "pubkey_bytes": 32,
+      "signature_bytes": 17088,
+      "keygen": {
+        "median_ms": 0.525,
+        "min_ms": 0.483,
+        "runs": 30
+      },
+      "sign": {
+        "median_ms": 12.712,
+        "min_ms": 11.418,
+        "runs": 30
+      },
+      "verify": {
+        "median_ms": 0.821,
+        "min_ms": 0.714,
+        "runs": 30
+      },
+      "verify_vs_schnorr": 30.4
+    }
+  ]
+}
